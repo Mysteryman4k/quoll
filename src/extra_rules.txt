@@ -1,0 +1,10 @@
+! Quoll's own rules, for things EasyList and EasyPrivacy miss.
+! Same format as theirs: https://help.adblockplus.org/hc/en-us/articles/360062733293
+
+! Empty "Advertisement" boxes
+weather.com##section.adContainer
+
+! YouTube video ads when you click from one video to the next. The lists only
+! cover this with rules that need Firefox.
+www.youtube.com##+js(trusted-rpfr, /"adPlacements"/g, '"no_ads"', get_watch?)
+www.youtube.com##+js(trusted-rpfr, /"adSlots"/g, '"no_ads"', get_watch?)

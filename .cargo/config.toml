@@ -1,0 +1,4 @@
+# Puts Microsoft's C runtime inside the program. Without this, Quoll and its
+# installer would not start on a PC that lacks the Visual C++ files.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

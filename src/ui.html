@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The toolbar never needs the network, so block it completely. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  /* light-dark() follows the look chosen in the settings, or else Windows. */
+  :root {
+    color-scheme: light dark;
+    --strip: light-dark(#dfe3df, #151a17); --bar: light-dark(#f8faf8, #242b27); --field: light-dark(#e9ede9, #171c19);
+    --hover: light-dark(#cfd6d0, #38423c); --text: light-dark(#1c2420, #e8ede9); --dim: light-dark(#5a665f, #9aa79f);
+    --accent: light-dark(#a8481f, #f0935f);
+    --sky: light-dark(#c9e0df, #0c1618); --low: light-dark(#fbe2c7, #305a56); --far: light-dark(#b3cabd, #1f3a37);
+    --mid: light-dark(#86a897, #172c29); --near: light-dark(#55796a, #10211e); --ground: light-dark(#2e4c40, #0a1614);
+    --on-ground: light-dark(#dbe8e0, #9fb3a9);
+  }
+  /* The other colours are one hue (h) at the same steps of light, with this much grey (g) and colour (c). */
+  :root[data-colour="ocean"] { --h: 245; --g: .012; --c: 1; }
+  :root[data-colour="forest"] { --h: 155; --g: .012; --c: 1; }
+  :root[data-colour="violet"] { --h: 300; --g: .012; --c: 1; }
+  :root[data-colour="rose"] { --h: 5; --g: .01; --c: 1; }
+  :root[data-colour="graphite"] { --h: 250; --g: .002; --c: .08; }
+  :root:not([data-colour="copper"]) {
+    --strip: light-dark(oklch(.905 var(--g) var(--h)), oklch(.21 var(--g) var(--h)));
+    --bar: light-dark(oklch(.985 calc(var(--g) / 3) var(--h)), oklch(.28 var(--g) var(--h)));
+    --field: light-dark(oklch(.94 calc(var(--g) * .8) var(--h)), oklch(.225 var(--g) var(--h)));
+    --hover: light-dark(oklch(.865 calc(var(--g) * 1.5) var(--h)), oklch(.37 calc(var(--g) * 1.5) var(--h)));
+    --text: light-dark(oklch(.25 var(--g) var(--h)), oklch(.94 calc(var(--g) / 2) var(--h)));
+    --dim: light-dark(oklch(.48 var(--g) var(--h)), oklch(.72 var(--g) var(--h)));
+    --accent: light-dark(oklch(.5 calc(var(--c) * .14) var(--h)), oklch(.77 calc(var(--c) * .12) var(--h)));
+    --sky: light-dark(oklch(.89 calc(var(--c) * .035) var(--h)), oklch(.19 calc(var(--c) * .025) var(--h)));
+    --low: light-dark(oklch(.94 calc(var(--c) * .04) 70), oklch(.43 calc(var(--c) * .06) var(--h)));
+    --far: light-dark(oklch(.81 calc(var(--c) * .05) var(--h)), oklch(.32 calc(var(--c) * .045) var(--h)));
+    --mid: light-dark(oklch(.69 calc(var(--c) * .065) var(--h)), oklch(.27 calc(var(--c) * .04) var(--h)));
+    --near: light-dark(oklch(.52 calc(var(--c) * .07) var(--h)), oklch(.23 calc(var(--c) * .03) var(--h)));
+    --ground: light-dark(oklch(.36 calc(var(--c) * .06) var(--h)), oklch(.18 calc(var(--c) * .025) var(--h)));
+    --on-ground: light-dark(oklch(.92 calc(var(--c) * .02) var(--h)), oklch(.75 calc(var(--c) * .02) var(--h)));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font: 13px "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bar);
+         display: flex; flex-direction: column; user-select: none; cursor: default; }
+  button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 0; }
+  button:hover:not(:disabled) { background: var(--hover); }
+  button:disabled { opacity: .35; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: var(--line, 1.6px);
+        stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; }
+
+  /* 40px + 44px = TOOLBAR_HEIGHT in main.rs */
+  #strip { flex: 0 0 40px; display: flex; align-items: flex-end; background: var(--strip); padding: 0 8px; }
+  #tabs { display: flex; min-width: 0; }
+  .tab { display: flex; align-items: center; width: 220px; min-width: 44px; height: 34px;
+         border-radius: 8px 8px 0 0; padding: 0 5px 0 12px; }
+  .tab:hover { background: var(--hover); }
+  .tab.active { background: var(--bar); }
+  .tab .name { flex: 1; display: flex; align-items: center; min-width: 0; height: 100%; text-align: left; }
+  .tab .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab img { flex: none; width: 16px; height: 16px; margin-right: 8px; object-fit: contain; }
+  .tab.asleep img { opacity: .55; }
+  /* Some sites have a black icon, which would vanish on a dark background. */
+  .tab img, #sites img { filter: drop-shadow(0 0 .7px light-dark(transparent, #fff)) drop-shadow(0 0 .7px light-dark(transparent, #fff)); }
+  .tab .sound { flex: 0 0 24px; height: 24px; }
+  .tab .sound[aria-pressed="true"] { color: var(--accent); }
+  .tab .sound[aria-pressed="true"] .on, .tab .sound[aria-pressed="false"] .off { display: none; }
+  .tab .name:hover { background: none; }
+  .tab.loading .name { color: var(--dim); font-style: italic; }
+  .tab.asleep .name { opacity: .55; }
+  .tab .close { flex: 0 0 24px; height: 24px; }
+  .tab .close svg { width: 12px; height: 12px; }
+  button path, button circle, #box path, #box circle { vector-effect: non-scaling-stroke; }
+  #new { flex: 0 0 30px; height: 30px; margin: 0 0 2px 4px; }
+
+  #bar { flex: 0 0 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+  #bar > button { flex: 0 0 34px; height: 32px; }
+  #field { flex: 1; display: flex; align-items: center; min-width: 0; height: 32px; margin: 0 4px;
+           border-radius: 8px; background: var(--field); }
+  #field:focus-within { outline: 2px solid var(--accent); }
+  #insecure { color: var(--accent); font-weight: 600; padding-left: 12px; white-space: nowrap; }
+  #address { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none;
+             color: inherit; font: inherit; font-size: 14px; padding: 0 12px; user-select: text; }
+
+  /* The opening page: a quoll at dawn, or at night in the dark theme and in private tabs. */
+  #start { --sun: light-dark(#fff6e6, #f4ecd6); --fur: light-dark(#96562f, #a9693f); --shade: light-dark(#6f3b1f, #7a4626);
+           --belly: light-dark(#d9a77e, #c9966d); --spot: #fff5e8; --log: light-dark(#6a4a3a, #4a372d); --bark: light-dark(#4e3429, #33251e);
+           position: relative; flex: 1; min-height: 0; overflow: hidden; color: var(--text);
+           background: linear-gradient(var(--sky), var(--low) 72%); }
+  #start.private { color-scheme: dark; }
+  :root:not([data-scene="quoll"]) #quoll, :root[data-scene="plain"] #start > svg { display: none; }
+  :root[data-scene="plain"] #start { background: var(--strip); --on-ground: var(--dim); }
+  #start > svg { position: absolute; margin: 0; stroke: none; pointer-events: none; }
+  #hills { left: 0; bottom: 0; width: 100%; height: 46%; }
+  #sun { right: 16%; top: 12%; width: 92px; height: 92px; }
+  #quoll { right: 4%; bottom: 3%; width: min(440px, 44%); height: auto; }
+  #front { position: absolute; inset: 0; overflow-y: auto; display: grid; align-content: start; justify-items: center; gap: 26px;
+           padding: clamp(24px, 9vh, 90px) 24px 190px; }
+  #start h1 { margin: 0; font-size: 44px; line-height: 1.05; font-weight: 600; letter-spacing: -.02em; }
+  #start p { margin: 0; font-size: 14px; }
+  #private-note { max-width: 520px; text-align: center; }
+  #box { width: min(560px, 100%); height: 48px; padding: 0 18px; display: flex; align-items: center; gap: 12px; border-radius: 24px;
+         background: var(--bar); color: var(--dim); cursor: text; }
+  #box:focus-within { outline: 2px solid var(--accent); }
+  #box svg { margin: 0; flex: none; }
+  #begin { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 15px; }
+  #sites { display: grid; grid-template-columns: repeat(8, 86px); justify-content: center; gap: 14px 6px; margin: 0; padding: 0; list-style: none; }
+  #sites.few { display: flex; }
+  #sites li { position: relative; width: 86px; }
+  #sites .open { width: 100%; padding: 8px 4px 6px; display: grid; justify-items: center; gap: 8px; border-radius: 12px; }
+  #sites .open:hover, #sites li:hover .open { background: color-mix(in srgb, var(--bar) 45%, transparent); }
+  #sites .icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--bar); color: var(--accent);
+                 font-size: 22px; font-weight: 600; }
+  #sites img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; }
+  #sites img.small { width: 16px; height: 16px; }
+  #sites small { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; text-align: center; }
+  #sites .remove { position: absolute; top: 2px; right: 6px; width: 24px; height: 24px; border-radius: 12px; background: var(--bar); color: var(--text); opacity: 0; }
+  #sites li:hover .remove, #sites .remove:focus-visible { opacity: 1; }
+  #sites .remove svg { width: 10px; height: 10px; }
+  #keys { position: absolute; left: 24px; bottom: 18px; color: var(--on-ground); }
+  #keys kbd { background: none; color: inherit; padding: 0; }
+  @media (max-width: 800px) { #sites { grid-template-columns: repeat(4, 86px); } #keys, #sun, #quoll { display: none; } }
+  @media (max-height: 560px) { #quoll, #sun, #keys { display: none; } #front { padding-bottom: 24px; } }
+  kbd { font: 12px Consolas, monospace; background: var(--field); border-radius: 4px; padding: 2px 6px; color: var(--text); }
+  #shields { display: flex; align-items: center; gap: 5px; height: 26px; margin-right: 3px; padding: 0 8px;
+             color: var(--dim); font-variant-numeric: tabular-nums; }
+  #shields[aria-pressed="true"] { color: var(--accent); }
+  #memory { flex: 0 0 auto; padding: 0 6px; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #key { height: 26px; padding: 0 7px; color: var(--dim); }
+  #logins button { background: var(--field); padding: 10px 18px; text-align: left; }
+  #logins ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  #logins p, #logins ol { max-width: min(560px, calc(100vw - 48px)); }
+  #logins li button { width: min(480px, calc(100vw - 48px)); }
+  #logins small { display: block; color: var(--dim); }
+  #logins p { margin: 0; font-size: 16px; }
+  #logins ol { display: grid; gap: 10px; margin: 0; padding-left: 22px; font-size: 15px; }
+  #star { height: 26px; padding: 0 7px; color: var(--dim); }
+  #star[aria-pressed="true"] { color: var(--accent); }
+  #star[aria-pressed="true"] svg { fill: currentColor; }
+  #options, #logins { align-content: start; justify-content: center; overflow-y: auto; padding-top: 56px; }
+  #bookmarks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; color: var(--text);
+               width: min(720px, 100%); margin: 0; padding: 0; list-style: none; }
+  #bookmarks li { display: flex; align-items: center; border-radius: 10px; padding-right: 4px; background: var(--bar); }
+  #bookmarks li:hover { background: var(--field); }
+  #bookmarks .open { flex: 1; min-width: 0; padding: 8px 10px; text-align: left; }
+  #bookmarks .open:hover { background: none; }
+  #bookmarks .open * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bookmarks .open small { color: var(--dim); }
+  #bookmarks .remove { flex: 0 0 26px; height: 26px; opacity: 0; }
+  #bookmarks li:hover .remove, #bookmarks .remove:focus-visible { opacity: 1; }
+  #bookmarks .remove svg { width: 12px; height: 12px; }
+  #options, #logins { flex: 1; display: grid; gap: 18px; padding: 24px; font-size: 14px; }
+  #options h1 { margin: 0; font-size: 24px; font-weight: 600; }
+  #options label { display: flex; align-items: center; justify-content: space-between; gap: 40px; width: min(480px, calc(100vw - 48px)); }
+  #options select { font: inherit; color: inherit; background: var(--field); border: 0; border-radius: 6px; padding: 6px 8px; }
+  #options input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+  #options button { justify-self: start; background: var(--field); padding: 7px 18px; }
+  /* 36px a line plus 8px = SUGGESTION_HEIGHT in main.rs */
+  #suggestions { position: absolute; top: 84px; left: 0; right: 0; margin: 0; padding: 0 8px 8px; list-style: none;
+                 background: var(--bar); z-index: 1; }
+  #suggestions.middle { padding-top: 8px; border-radius: 16px; box-shadow: 0 8px 24px rgb(0 0 0 / .25); max-height: calc(100% - 330px); overflow-y: auto; }
+  #suggestions li { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-radius: 8px; white-space: nowrap; }
+  #suggestions li:hover { background: var(--field); }
+  #suggestions li[aria-selected="true"] { background: var(--hover); }
+  #suggestions li * { overflow: hidden; text-overflow: ellipsis; }
+  #suggestions span { flex: 0 1 auto; }
+  #suggestions small { flex: 1 1 0; min-width: 80px; color: var(--dim); font-size: 12px; }
+  #suggestions b { flex: 0 0 auto; color: var(--accent); font-size: 12px; font-weight: 600; }
+  .tab.private .name::before { content: 'Private'; margin-right: 7px; padding: 1px 5px; border-radius: 4px; background: var(--accent);
+                               color: var(--bar); font-size: 11px; font-style: normal; }
+  #private { flex: 0 0 30px; height: 30px; margin: 0 0 2px 2px; }
+  .tab.dragged { opacity: .75; }
+  .tab.dragged.out { opacity: .35; }
+  .tab.pinned { flex: none; width: 44px; }
+  .tab.pinned.noisy { width: 66px; }
+  .tab.pinned .name { justify-content: center; padding: 0; }
+  .tab.pinned img { margin: 0; }
+  .tab.pinned .close, .tab.pinned img:not([hidden]) + .title, .tab.pinned .name::before { display: none; }
+  #options .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* Over a page, only the bar and this box are visible: see `set_shape`. */
+  #menu { top: 80px; right: 8px; }
+  .menu { position: absolute; width: 280px; padding: 6px; background: var(--bar); border: 1px solid var(--hover); z-index: 2; }
+  .menu > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 34px; padding: 0 12px; text-align: left; }
+  .menu button:disabled { opacity: .45; }
+  .menu kbd { background: none; color: var(--dim); padding: 0; }
+  .menu hr { margin: 6px 0; border: 0; border-top: 1px solid var(--hover); }
+  #zoom { display: flex; align-items: center; height: 34px; padding-left: 12px; }
+  #zoom span { flex: 1; }
+  #zoom button { height: 30px; min-width: 34px; font-variant-numeric: tabular-nums; }
+  /* 56px = QUESTION_HEIGHT in main.rs */
+  .question { position: absolute; top: 84px; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 8px;
+              padding: 0 12px; background: var(--bar); border-top: 1px solid var(--strip); font-size: 14px; }
+  .question p { flex: 1; min-width: 0; margin: 0; max-height: 44px; overflow: hidden; overflow-wrap: anywhere; }
+  .question button { flex: 0 0 auto; background: var(--field); padding: 7px 16px; }
+  #visits { flex: 1; display: grid; gap: 18px; align-content: start; justify-content: center; overflow-y: auto;
+            padding: 56px 24px 24px; font-size: 14px; }
+  #visits > * { width: min(720px, calc(100vw - 48px)); }
+  #visits h1 { margin: 0; font-size: 24px; font-weight: 600; }
+  #visits h2 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--dim); }
+  #visits input { font: inherit; color: inherit; background: var(--field); border: 0; border-radius: 8px; padding: 9px 12px; user-select: text; }
+  #visits p { margin: 0; color: var(--dim); }
+  #visits .visit { display: flex; align-items: center; border-radius: 8px; padding-right: 4px; }
+  #visits .visit:hover { background: var(--field); }
+  #close-history { justify-self: start; width: auto; background: var(--field); padding: 7px 18px; }
+  #visits .open { flex: 1; display: flex; gap: 12px; min-width: 0; padding: 7px 10px; text-align: left; white-space: nowrap; }
+  #visits .open:hover { background: none; }
+  #visits .open * { overflow: hidden; text-overflow: ellipsis; }
+  #visits time { flex: 0 0 64px; color: var(--dim); }
+  #visits small { flex: 1 1 0; min-width: 80px; color: var(--dim); font-size: 12px; align-self: center; }
+  #visits .remove { flex: 0 0 26px; height: 26px; opacity: 0; }
+  #visits .visit:hover .remove, #visits .remove:focus-visible { opacity: 1; }
+  #visits .remove svg { width: 12px; height: 12px; }
+  #colours { max-width: min(480px, calc(100vw - 48px)); }
+  #colours label { width: auto; display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 8px; border-radius: 16px; background: var(--field); }
+  #colours label:has(:checked) { outline: 2px solid var(--accent); }
+  #colours input { appearance: none; border-radius: 50%; background: light-dark(var(--day), var(--night)); }
+  #options h2 { margin: 8px 0 0; font-size: 16px; font-weight: 600; }
+  #options > small { color: var(--dim); max-width: min(480px, calc(100vw - 48px)); margin-top: -8px; }
+  #permissions { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; width: min(480px, calc(100vw - 48px)); }
+  #permissions li { display: flex; align-items: center; gap: 12px; }
+  #permissions span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #permissions small { display: block; color: var(--dim); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div id="strip">
+    <div id="tabs" role="tablist" aria-label="Tabs"></div>
+    <button id="new" title="New tab (Ctrl+T)" aria-label="New tab"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+    <button id="private" title="New private tab (Ctrl+Shift+N)" aria-label="New private tab"><svg viewBox="0 0 16 16"><path d="M2 6h12M4.5 6l1-4h5l1 4"/><circle cx="5" cy="11" r="2"/><circle cx="11" cy="11" r="2"/><path d="M7 11h2"/></svg></button>
+  </div>
+  <div id="bar">
+    <button id="back" title="Back (Alt+Left)" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
+    <button id="forward" title="Forward (Alt+Right)" aria-label="Forward"><svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+    <button id="reload" title="Reload (F5)" aria-label="Reload"><svg viewBox="0 0 16 16"><path d="M13 9a5 5 0 1 1-1.2-4.2L13 6M13 2v4H9"/></svg></button>
+    <div id="field">
+      <span id="insecure" hidden>Not secure</span>
+      <input id="address" placeholder="Search or enter an address" aria-label="Address" spellcheck="false" autocomplete="off" role="combobox" aria-controls="suggestions" aria-expanded="false">
+      <button id="key" title="Fill in my login from KeePassXC" aria-label="Fill in my login from KeePassXC" hidden><svg viewBox="0 0 16 16"><circle cx="5.5" cy="10.5" r="3"/><path d="M7.7 8.3L13 3M11 5l2 2"/></svg></button>
+      <button id="star" hidden><svg viewBox="0 0 16 16"><path d="M8 2l1.8 3.8 4.2.6-3 2.9.7 4.2L8 11.5l-3.7 2 .7-4.2-3-2.9 4.2-.6z"/></svg></button>
+      <button id="shields" hidden><svg viewBox="0 0 16 16"><path d="M8 2l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V4z"/></svg><span></span></button>
+    </div>
+    <span id="memory" hidden></span>
+    <button id="more" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+  </div>
+  <div id="tab-menu" class="menu" role="menu" aria-label="Tab" hidden>
+    <button role="menuitem" id="pin"></button>
+    <button role="menuitem" id="mute"></button>
+    <button role="menuitem" data-tab="duplicate_tab">Duplicate</button>
+    <button role="menuitem" data-tab="move_tab_out">Move to a new window</button>
+    <hr>
+    <button role="menuitem" data-tab="close_other_tabs">Close other tabs</button>
+    <button role="menuitem" data-tab="close_tab">Close<kbd>Ctrl+W</kbd></button>
+  </div>
+  <div id="menu" class="menu" role="menu" aria-label="Menu" hidden>
+    <button role="menuitem" data-send="new_tab">New tab<kbd>Ctrl+T</kbd></button>
+    <button role="menuitem" data-send="new_window">New window<kbd>Ctrl+N</kbd></button>
+    <button role="menuitem" data-send="new_private_tab">New private tab<kbd>Ctrl+Shift+N</kbd></button>
+    <button role="menuitem" data-send="reopen_tab">Reopen closed tab<kbd>Ctrl+Shift+T</kbd></button>
+    <hr>
+    <button role="menuitem" data-send="show_history">History<kbd>Ctrl+H</kbd></button>
+    <button role="menuitem" data-send="toggle_bookmark" class="page" id="mark"><span></span><kbd>Ctrl+D</kbd></button>
+    <hr>
+    <div id="zoom"><span>Zoom</span>
+      <button role="menuitem" class="page" data-step="-1" aria-label="Zoom out">&minus;</button>
+      <button role="menuitem" class="page" data-step="0" title="Back to 100%"></button>
+      <button role="menuitem" class="page" data-step="1" aria-label="Zoom in">+</button></div>
+    <button role="menuitem" data-send="find_in_page" class="page">Find on page<kbd>Ctrl+F</kbd></button>
+    <button role="menuitem" data-send="print" class="page">Print<kbd>Ctrl+P</kbd></button>
+    <hr>
+    <button role="menuitem" id="gear">Settings</button>
+    <button role="menuitem" data-send="quit">Close all windows</button>
+  </div>
+  <ul id="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
+  <div id="download" class="question" role="alertdialog" aria-label="Download a program?" hidden>
+    <p></p>
+    <button id="discard">Don't download</button>
+    <button id="keep">Download</button>
+  </div>
+  <div id="quitting" class="question" role="alertdialog" aria-label="Close Quoll?" hidden>
+    <p></p>
+    <button id="stay">Keep Quoll open</button>
+    <button id="leave">Close anyway</button>
+  </div>
+  <main id="visits" hidden>
+    <h1>History</h1>
+    <input id="find" placeholder="Search history" aria-label="Search history" spellcheck="false" autocomplete="off">
+    <div id="found"></div>
+    <button id="close-history">Done</button>
+  </main>
+  <main id="start">
+    <svg id="sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" style="fill:var(--sun)"/></svg>
+    <svg id="hills" viewBox="0 0 1200 400" preserveAspectRatio="none">
+      <path style="fill:var(--far)" d="M0 130C120 60 230 70 350 120S560 60 700 90s240-60 340-20 110 40 160 30V400H0Z"/>
+      <path style="fill:var(--mid)" d="M0 220c140-70 260-50 400-10s260-60 420-30 260 30 380-30V400H0Z"/>
+      <path style="fill:var(--near)" d="M0 270c180-30 330 40 520 20s420-70 680-10V400H0Z"/>
+      <path style="fill:var(--ground)" d="M0 340c260-40 520-10 760-20s320-20 440 0V400H0Z"/>
+    </svg>
+    <svg id="quoll" viewBox="0 0 440 250">
+      <path style="fill:var(--log)" d="M20 206C110 194 330 196 424 202c14 2 14 40 0 42-120 6-300 6-404 0-12-2-12-36 0-38Z"/>
+      <path style="fill:var(--bark)" d="M14 226c130 10 290 8 420 2-1 10-4 15-10 16-120 6-300 6-404 0-4-1-6-8-6-18Z"/>
+      <ellipse cx="423" cy="223" rx="11" ry="21" style="fill:var(--belly)"/><ellipse cx="423" cy="223" rx="5" ry="11" style="fill:var(--log)"/>
+      <path style="fill:var(--shade)" d="M152 150l-6 40c-8 2-16 6-14 12h30c4-14 10-30 14-46ZM250 156l2 34c-8 2-16 6-14 12h32c6-14 10-30 8-48Z"/>
+      <path style="fill:var(--fur)" d="M286 116c40-12 78-10 104-48 8-12 22-8 20 8-6 40-58 78-118 74Z"/>
+      <path style="fill:var(--belly)" d="M390 68c8-12 22-8 20 8-2 12-8 22-16 32-6-12-8-26-4-40Z"/>
+      <path style="fill:var(--fur)" d="M112 96c34-28 92-34 140-20 40 12 62 40 56 72-4 22-26 28-50 26l-88-2c-34-2-60-18-66-44Z"/>
+      <path style="fill:var(--belly)" d="M140 150c30 14 76 14 122 12-6 10-14 12-24 12l-68-2c-26-2-46-14-46-22Z"/>
+      <path style="fill:var(--fur)" d="M266 116c30 0 44 20 40 44-2 14-10 22-12 30l14 4c6 2 6 8 0 8h-40c-6-10-4-20-10-30-12-22-10-54 8-56ZM128 128c20-4 34 10 32 28-2 16-8 24-10 34 6 2 10 6 8 12h-34c-4-4 0-10 6-12 0-16-16-44-2-62Z"/>
+      <path style="fill:var(--shade)" d="M74 74c-10-20 0-34 12-30s14 20 8 34Z"/>
+      <path style="fill:var(--fur)" d="M22 116C34 100 56 84 80 74c24-8 48 4 54 26 6 24-10 42-32 42-28 0-54-8-74-16-6-2-8-6-6-10Z"/>
+      <path style="fill:var(--belly)" d="M26 126c24 2 48 2 70 12-24 4-50-4-68-10Z"/>
+      <path style="fill:var(--fur)" d="M92 78c-8-24 4-42 20-38s18 28 4 46Z"/><path style="fill:#e8a58f" d="M99 74c-4-14 2-26 10-24s10 18 2 30Z"/>
+      <ellipse cx="24" cy="116" rx="7" ry="6" style="fill:#d9786a"/>
+      <circle cx="70" cy="101" r="7" style="fill:#1a120e"/><circle cx="67.5" cy="98" r="2.2" style="fill:#fff"/>
+      <g style="fill:var(--spot)"><ellipse cx="150" cy="104" rx="7" ry="5"/><ellipse cx="172" cy="92" rx="6" ry="5"/><ellipse cx="196" cy="86" rx="8" ry="6"/><ellipse cx="222" cy="88" rx="6" ry="5"/><ellipse cx="246" cy="96" rx="8" ry="6"/><ellipse cx="270" cy="106" rx="6" ry="5"/><ellipse cx="162" cy="122" rx="6" ry="5"/><ellipse cx="186" cy="110" rx="8" ry="6"/><ellipse cx="212" cy="108" rx="7" ry="5"/><ellipse cx="236" cy="116" rx="8" ry="6"/><ellipse cx="262" cy="126" rx="7" ry="5"/><ellipse cx="284" cy="122" rx="5" ry="5"/><ellipse cx="150" cy="142" rx="6" ry="4"/><ellipse cx="176" cy="134" rx="6" ry="5"/><ellipse cx="202" cy="130" rx="6" ry="5"/><ellipse cx="226" cy="138" rx="6" ry="5"/><ellipse cx="252" cy="148" rx="7" ry="5"/><ellipse cx="278" cy="146" rx="6" ry="5"/><ellipse cx="134" cy="122" rx="5" ry="4"/><ellipse cx="110" cy="96" rx="4" ry="3"/><ellipse cx="118" cy="110" rx="4" ry="3"/></g>
+      <g style="fill:none;stroke:var(--spot);stroke-width:1.2;opacity:.8"><path d="M42 118C30 126 18 132 6 134M44 121c-8 10-18 16-28 20M40 114C28 114 16 114 4 110"/></g>
+    </svg>
+    <p id="keys"><kbd>Ctrl+T</kbd> new tab &nbsp; <kbd>Ctrl+D</kbd> bookmark &nbsp; <kbd>Ctrl+H</kbd> history</p>
+    <div id="front">
+    <h1>Quoll</h1>
+    <p id="private-note" hidden>Private tab. Quoll forgets its pages, and signs you out, when you close your last private tab.</p>
+    <label id="box"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="begin" placeholder="Search or enter an address" aria-label="Search or enter an address" spellcheck="false" autocomplete="off" role="combobox" aria-controls="suggestions" aria-expanded="false"></label>
+    <ul id="sites" aria-label="Sites you open most"></ul>
+    <ul id="bookmarks" aria-label="Bookmarks"></ul>
+    </div>
+  </main>
+  <main id="logins" hidden>
+    <p></p>
+    <ol hidden></ol>
+    <ul></ul>
+    <button>Go back to the page</button>
+  </main>
+  <main id="options" hidden>
+    <h1>Settings</h1>
+    <h2>Colours</h2>
+    <label>Look, also for websites that have both
+      <select id="look"><option value="windows">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <div class="row" id="colours" role="radiogroup" aria-label="Colour"></div>
+    <label>Picture on the opening page
+      <select id="scene"><option value="quoll">Quoll</option><option value="hills">Hills only</option><option value="plain">None</option></select></label>
+    <h2>Tabs and searching</h2>
+    <label>Open last time's tabs on start <input type="checkbox" id="restore_tabs"></label>
+    <small>Pinned tabs always open. Right-click a tab to pin it.</small>
+    <label>Put unused tabs to sleep
+      <select id="sleep_minutes">
+        <option value="1">After 1 minute</option><option value="5">After 5 minutes</option>
+        <option value="15">After 15 minutes</option><option value="60">After 1 hour</option>
+        <option value="0">Never</option>
+      </select></label>
+    <label>Save more memory by reloading pages left asleep for 30 minutes, except ones you have clicked or typed in <input type="checkbox" id="let_go"></label>
+    <label>Search with
+      <select id="search">
+        <option value="duckduckgo">DuckDuckGo</option><option value="google">Google</option>
+        <option value="bing">Bing</option><option value="brave">Brave Search</option>
+        <option value="ecosia">Ecosia</option>
+      </select></label>
+    <label>Remember visited pages for 90 days, to suggest them in the address bar <input type="checkbox" id="history"></label>
+    <label>Show the sites you open most on the opening page <input type="checkbox" id="top_sites"></label>
+    <div class="row">
+      <button id="show-history">Show history</button>
+      <button id="clear-history">Clear history</button>
+      <button id="clear-sites">Clear cookies and site data</button>
+    </div>
+    <h2>Default browser</h2>
+    <div class="row"><button id="make-default">Make Quoll the default browser</button></div>
+    <small>Windows opens its settings. Choose Quoll there for HTTP and HTTPS, so links in other apps open here.</small>
+    <h2>What sites may do</h2>
+    <label>Let sites ask to send notifications <input type="checkbox" id="notifications"></label>
+    <ul id="permissions" aria-label="What sites may do"></ul>
+    <button id="done">Done</button>
+  </main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const send = (cmd, data = {}) => window.ipc.postMessage(JSON.stringify({ cmd, ...data }));
+  const address = $('address');
+  let state = { tabs: [], active: 0 };
+  let editing = false;     // the user is typing, so do not overwrite the field
+  let shown = null;        // which tab the address field belongs to
+
+  function tabElement(tab) {
+    const el = document.createElement('div');
+    el.className = 'tab';
+    const name = document.createElement('button');
+    name.className = 'name';
+    name.setAttribute('role', 'tab');
+    const icon = new Image(), title = document.createElement('span'), sound = document.createElement('button');
+    icon.alt = '';
+    icon.hidden = true;
+    icon.draggable = false;
+    icon.onerror = () => { icon.hidden = true; };
+    title.className = 'title';
+    name.append(icon, title);
+    sound.className = 'sound';
+    sound.hidden = true;
+    sound.innerHTML = '<svg viewBox="0 0 16 16"><path d="M2 6v4h3l4 3V3L5 6z"/><path class="on" d="M11.5 5.5a3.5 3.5 0 010 5"/><path class="off" d="M11.5 6l3 4M14.5 6l-3 4"/></svg>';
+    sound.onclick = () => send('mute_tab', { id: tab.id, muted: sound.getAttribute('aria-pressed') !== 'true' });
+    const close = document.createElement('button');
+    close.className = 'close';
+    close.setAttribute('aria-label', 'Close tab');
+    close.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    name.onclick = () => send('select_tab', { id: tab.id });
+    close.onclick = () => send('close_tab', { id: tab.id });
+    el.onauxclick = e => { if (e.button === 1 && !el.classList.contains('pinned')) send('close_tab', { id: tab.id }); };
+    el.oncontextmenu = e => showTabMenu(tab.id, e.clientX || el.getBoundingClientRect().left + 12);
+    el.onpointerdown = e => { if (e.button === 0 && !close.contains(e.target) && !sound.contains(e.target)) drag = { id: tab.id, x: e.clientX, moving: false }; };
+    el.append(name, sound, close);
+    return el;
+  }
+
+  // Dragging a tab swaps it with the one it passes the middle of.
+  let drag = null;
+  $('tabs').onpointermove = e => {
+    if (!drag) return;
+    if (!(e.buttons & 1)) return endDrag();
+    if (!drag.moving) {
+      if (Math.abs(e.clientX - drag.x) < 8) return;
+      drag.moving = true;
+      $('tabs').setPointerCapture(e.pointerId);
+      send('select_tab', { id: drag.id });
+      elements.get(drag.id)?.classList.add('dragged');
+    }
+    const from = state.tabs.findIndex(t => t.id === drag.id);
+    const to = state.tabs.findIndex(t => { const box = elements.get(t.id).getBoundingClientRect(); return e.clientX < box.right; });
+    const target = to < 0 ? state.tabs.length - 1 : to;
+    drag.out = isOut(e);
+    elements.get(drag.id)?.classList.toggle('out', drag.out);
+    if (from < 0 || target === from || drag.out) return;
+    const box = elements.get(state.tabs[target].id).getBoundingClientRect(), middle = box.left + box.width / 2;
+    if (target > from ? e.clientX > middle : e.clientX < middle) send('move_tab', { id: drag.id, to: target });
+  };
+  // Dropped well away from the tabs, it gets a window of its own.
+  const isOut = e => e.clientY < -40 || e.clientY > 130 || e.clientX < -40 || e.clientX > innerWidth + 40;
+  const endDrag = () => { if (drag) elements.get(drag.id)?.classList.remove('dragged', 'out'); drag = null; };
+  $('tabs').onpointercancel = endDrag;
+  $('tabs').onpointerup = e => {
+    if (drag?.moving && isOut(e)) send('move_tab_out', { id: drag.id, at: [e.clientX, e.clientY] });
+    endDrag();
+  };
+
+  const elements = new Map();   // reuse elements so a click is never lost mid-redraw
+
+  // Lines are only sharp if they are a whole number of pixels wide and start on one.
+  // On a screen at 150%, that does not happen by itself.
+  let sharpening = 0;
+  const sharpen = () => {
+    const scale = devicePixelRatio;
+    document.documentElement.style.setProperty('--line', Math.max(1, Math.round(.75 * scale)) * 2 / scale + 'px');
+    const drawings = [...document.querySelectorAll('#strip svg, #bar svg')].filter(svg => svg.getClientRects().length);
+    for (const svg of drawings) svg.style.translate = '';
+    const places = drawings.map(svg => svg.getBoundingClientRect());
+    const rest = n => (Math.round(n * scale) - n * scale) / scale + 'px';
+    drawings.forEach((svg, i) => { svg.style.translate = rest(places[i].left) + ' ' + rest(places[i].top); });
+  };
+
+  // Called from Rust with the full state after every change.
+  window.render = next => {
+    state = next;
+    const ids = new Set(state.tabs.map(t => t.id));
+    for (const [id, el] of elements) if (!ids.has(id)) { el.remove(); elements.delete(id); }
+    state.tabs.forEach((tab, i) => {
+      let el = elements.get(tab.id);
+      if (!el) elements.set(tab.id, el = tabElement(tab));
+      if ($('tabs').children[i] !== el) $('tabs').insertBefore(el, $('tabs').children[i] || null);
+      const active = tab.id === state.active;
+      const label = tab.title || tab.url || 'New tab';
+      el.className = 'tab' + (active ? ' active' : '') + (tab.loading ? ' loading' : '') + (tab.asleep ? ' asleep' : '')
+        + (tab.private ? ' private' : '') + (drag?.moving && drag.id === tab.id ? drag.out ? ' dragged out' : ' dragged' : '')
+        + (tab.pinned ? ' pinned' : '') + (tab.playing || tab.muted ? ' noisy' : '');
+      const name = el.firstChild;
+      name.lastChild.textContent = tab.pinned ? [...label][0].toUpperCase() : label;
+      name.setAttribute('aria-label', label);   // textContent, because titles come from websites
+      name.title = tab.asleep ? `${label} (asleep to save memory)` : label;
+      name.setAttribute('aria-selected', active);
+      const sound = el.children[1];
+      sound.hidden = !tab.playing && !tab.muted;
+      sound.setAttribute('aria-pressed', tab.muted);
+      sound.title = tab.muted ? 'Turn this tab\'s sound on' : 'Mute this tab';
+      sound.setAttribute('aria-label', sound.title);
+    });
+    const tab = state.tabs.find(t => t.id === state.active);
+    if (shown !== state.active) { showMenu(null); shown = state.active; editing = false; renderSuggestions([]); }
+    $('private-note').hidden = !tab.private;
+    $('bookmarks').hidden = $('sites').hidden = tab.private;
+    $('start').classList.toggle('private', tab.private);
+    if (!editing) { address.value = tab.url; begin.value = ''; }
+    $('insecure').hidden = editing || !tab.url.startsWith('http://');
+    $('back').disabled = !state.can_back;
+    $('forward').disabled = !state.can_forward;
+    $('reload').disabled = !tab.url;
+    const memory = $('memory'), asleep = state.tabs.filter(t => t.asleep).length;
+    memory.hidden = state.memory === null;
+    memory.textContent = state.memory >= 1000 ? (state.memory / 1024).toFixed(1) + ' GB' : state.memory + ' MB';
+    memory.title = `Memory used by Quoll, all processes together. Tabs asleep: ${asleep} of ${state.tabs.length}.`;
+    $('star').hidden = state.bookmarked === null;
+    $('star').setAttribute('aria-pressed', state.bookmarked === true);
+    $('star').title = state.bookmarked ? 'Remove bookmark (Ctrl+D)' : 'Bookmark this page (Ctrl+D)';
+    $('star').setAttribute('aria-label', $('star').title);
+    $('key').hidden = !state.can_fill;
+    const panel = state.settings_open || state.history_open;
+    $('start').hidden = panel || state.logins !== null;
+    $('logins').hidden = panel || state.logins === null;
+    if (state.history_open && $('visits').hidden) setTimeout(() => $('find').focus());
+    $('visits').hidden = !state.history_open;
+    if (!state.history_open) { $('found').replaceChildren(); $('find').value = ''; }
+    renderDownload(panel || state.logins || state.quitting ? null : state.download);
+    renderQuitting(state.quitting);
+    if (state.logins) {
+      $('logins').querySelector('p').textContent = state.logins.text;
+      const steps = $('logins').querySelector('ol');
+      steps.hidden = !state.logins.steps.length;
+      steps.replaceChildren(...state.logins.steps.map(text => Object.assign(document.createElement('li'), { textContent: text })));
+      $('logins').querySelector('ul').replaceChildren(...state.logins.names.map(([login, name], index) => {
+        const item = document.createElement('li'), pick = document.createElement('button'), small = document.createElement('small');
+        pick.textContent = login || '(no user name)';
+        small.textContent = name;
+        pick.append(small);
+        pick.onclick = () => send('pick_login', { index });
+        item.append(pick);
+        return item;
+      }));
+    }
+    $('options').hidden = !state.settings_open;
+    for (const button of document.querySelectorAll('#menu .page')) button.disabled = !tab.url;
+    $('mark').firstChild.textContent = state.bookmarked ? 'Remove bookmark' : 'Bookmark this page';
+    const shields = $('shields'), on = state.shields_on;
+    shields.hidden = state.blocked === null;
+    shields.setAttribute('aria-pressed', on);
+    shields.lastChild.textContent = on ? state.blocked : 'Off';
+    shields.title = on ? `Ad blocking is on: ${state.blocked} blocked on this page. Click to turn it off for this site.`
+                       : 'Ad blocking is off for this site. Click to turn it on.';
+    shields.setAttribute('aria-label', shields.title);
+    cancelAnimationFrame(sharpening);
+    sharpening = requestAnimationFrame(sharpen);
+  };
+
+  // The question about a download. The buttons wait a moment, so a page cannot get
+  // a click meant for something else.
+  let asked = null;
+  const renderDownload = download => {
+    $('download').hidden = !download;
+    const id = download ? download[0] : null;
+    if (id === asked) return;
+    asked = id;
+    if (!download) return;
+    const [, name, site] = download, file = document.createElement('b');
+    file.textContent = name;   // textContent, because sites choose the name
+    $('download').firstElementChild.replaceChildren(site || 'This page', ' wants to download ', file,
+      '. This kind of file can change your PC. Only download it if you trust the site.');
+    $('keep').disabled = true;
+    setTimeout(() => { if (asked === id) $('keep').disabled = false; }, 800);
+  };
+  const renderQuitting = running => {
+    const fresh = $('quitting').hidden;
+    $('quitting').hidden = !running;
+    if (!running) return;
+    $('quitting').firstElementChild.textContent = running === 1
+      ? 'A download is still running. Closing Quoll stops it.'
+      : `${running} downloads are still running. Closing Quoll stops them.`;
+    if (fresh) { showMenu(null); renderSuggestions([]); $('stay').focus(); }
+  };
+  $('stay').onclick = () => send('keep_open');
+  $('leave').onclick = () => send('quit_anyway');
+  $('quitting').onkeydown = e => { if (e.key === 'Escape') send('keep_open'); };
+  $('keep').onclick = () => send('answer_download', { id: asked, keep: true });
+  $('discard').onclick = () => send('answer_download', { id: asked, keep: false });
+
+  const removeButton = (label, click) => {
+    const button = document.createElement('button');
+    button.className = 'remove';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    button.onclick = click;
+    return button;
+  };
+
+  window.renderHistory = visits => {
+    const lines = [];
+    let day = '';
+    for (const { url, title, last } of visits) {
+      const when = new Date(last * 1000);
+      const today = when.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+      if (today !== day) lines.push(Object.assign(document.createElement('h2'), { textContent: day = today }));
+      const line = document.createElement('div'), open = document.createElement('button');
+      const time = document.createElement('time'), name = document.createElement('span'), where = document.createElement('small');
+      line.className = 'visit';
+      open.className = 'open';
+      open.title = url;
+      time.textContent = when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      name.textContent = title || url;   // textContent, because titles come from websites
+      where.textContent = new URL(url).hostname.replace(/^www\./, '');
+      open.append(time, name, where);
+      open.onclick = () => send('navigate', { input: url });
+      line.append(open, removeButton('Remove from history', () => { send('remove_visit', { url }); line.remove(); }));
+      lines.push(line);
+    }
+    if (!lines.length) lines.push(Object.assign(document.createElement('p'), {
+      textContent: $('find').value ? 'Nothing found.' : $('history').checked ? 'No pages yet.' : 'History is turned off in the settings.' }));
+    $('found').replaceChildren(...lines);
+  };
+  $('find').oninput = () => send('find_history', { input: $('find').value });
+  $('find').onkeydown = e => { if (e.key === 'Escape') send('show_history', { open: false }); };
+  $('close-history').onclick = () => send('show_history', { open: false });
+  $('show-history').onclick = () => send('show_history', { open: true });
+
+  window.renderPermissions = list => {
+    $('permissions').replaceChildren(...list.map(({ site, allowed, name }, index) => {
+      const item = document.createElement('li'), text = document.createElement('span'), small = document.createElement('small');
+      const forget = document.createElement('button');
+      text.textContent = site.replace(/^https:\/\//, '').replace(/\/$/, '');
+      small.textContent = `${name}: ${allowed ? 'allowed' : 'refused'}`;
+      text.append(small);
+      forget.textContent = allowed ? 'Take back' : 'Forget';
+      forget.title = 'The site has to ask you again';
+      forget.onclick = () => send('forget_permission', { index });
+      item.append(text, forget);
+      return item;
+    }));
+  };
+
+  // Called from Rust when a tab goes to another site, or its icon changes.
+  window.renderIcon = (id, png) => {
+    let el = elements.get(id);
+    if (!el) elements.set(id, el = tabElement({ id }));   // the tab itself comes right after this
+    const icon = el.querySelector('img');
+    icon.hidden = !png;
+    if (png) icon.src = 'data:image/png;base64,' + png; else icon.removeAttribute('src');
+  };
+
+  for (const [value, day, night] of [
+    ['copper', '#a8481f', '#f0935f'], ['ocean', 'oklch(.5 .14 245)', 'oklch(.77 .12 245)'], ['forest', 'oklch(.5 .14 155)', 'oklch(.77 .12 155)'],
+    ['violet', 'oklch(.5 .14 300)', 'oklch(.77 .12 300)'], ['rose', 'oklch(.5 .14 5)', 'oklch(.77 .12 5)'], ['graphite', 'oklch(.5 .01 250)', 'oklch(.77 .01 250)'],
+  ]) {
+    const label = document.createElement('label'), dot = document.createElement('input');
+    Object.assign(dot, { type: 'radio', name: 'colour', value });
+    dot.style.setProperty('--day', day);
+    dot.style.setProperty('--night', night);
+    label.append(dot, value[0].toUpperCase() + value.slice(1));
+    $('colours').append(label);
+  }
+
+  // Called from Rust when bookmarks or settings change.
+  let allBookmarks = false;
+  window.renderSaved = (bookmarks, settings) => {
+    const some = bookmarks.length > 30 && !allBookmarks ? bookmarks.slice(0, 24) : bookmarks;
+    $('bookmarks').replaceChildren(...some.map(({ url, title }) => {
+      const item = document.createElement('li'), open = document.createElement('button');
+      const name = document.createElement('span'), site = document.createElement('small');
+      name.textContent = title;   // textContent, because titles come from websites
+      site.textContent = new URL(url).hostname.replace(/^www\./, '');
+      open.className = 'open';
+      open.title = url;
+      open.append(name, site);
+      open.onclick = () => send('navigate', { input: url });
+      item.append(open, removeButton(`Remove bookmark ${title}`, () => send('remove_bookmark', { url })));
+      return item;
+    }));
+    if (some !== bookmarks) {
+      const item = document.createElement('li'), all = document.createElement('button');
+      all.className = 'open';
+      all.textContent = `Show all ${bookmarks.length} bookmarks`;
+      all.onclick = () => { allBookmarks = true; renderSaved(bookmarks, settings); };
+      item.append(all);
+      $('bookmarks').append(item);
+    }
+    $('restore_tabs').checked = settings.restore_tabs;
+    $('sleep_minutes').value = settings.sleep_minutes;
+    $('let_go').checked = settings.let_go;
+    $('search').value = settings.search;
+    $('history').checked = settings.history;
+    $('notifications').checked = settings.notifications;
+    $('top_sites').checked = settings.top_sites;
+    $('look').value = settings.look;
+    $('scene').value = settings.scene;
+    for (const dot of document.querySelectorAll('#colours input')) dot.checked = dot.value === settings.colour;
+    document.documentElement.dataset.colour = settings.colour;
+    document.documentElement.dataset.scene = settings.scene;
+  };
+
+  // Called from Rust when the opening page is about to show.
+  window.renderSites = sites => {
+    $('sites').classList.toggle('few', sites.length < 5);
+    $('sites').replaceChildren(...sites.map(({ url, site, icon }) => {
+      const item = document.createElement('li'), open = document.createElement('button');
+      const face = document.createElement('span'), name = document.createElement('small');
+      name.textContent = site;
+      face.className = 'icon';
+      if (icon) {
+        const image = new Image();
+        image.alt = '';
+        image.onload = () => image.classList.toggle('small', image.naturalWidth < 24);   // stretched, it would look blurry
+        image.onerror = () => { face.textContent = site[0].toUpperCase(); };
+        image.src = 'data:image/png;base64,' + icon;
+        face.append(image);
+      } else face.textContent = site[0].toUpperCase();
+      open.className = 'open';
+      open.title = url;
+      open.append(face, name);
+      open.onclick = () => send('navigate', { input: url });
+      item.append(open, removeButton(`Remove ${site} from here and from your history`, () => send('remove_site', { site })));
+      return item;
+    }));
+  };
+
+  // The list under the address bar or the opening page's search box, whichever the
+  // user types in. Rust sends it as the user types.
+  const begin = $('begin');
+  let suggestions = [], picked = -1, field = address;
+  window.renderSuggestions = next => {
+    if (next.length && !editing) return;   // too late: the user has moved on
+    suggestions = next;
+    picked = -1;
+    $('suggestions').hidden = !next.length;
+    field.setAttribute('aria-expanded', next.length > 0);
+    const place = $('suggestions').style, box = $('box').getBoundingClientRect(), middle = field === begin;
+    place.top = middle ? box.bottom + 6 + 'px' : '';
+    place.left = middle ? box.left + 'px' : '';
+    place.right = middle ? 'auto' : '';
+    place.width = middle ? box.width + 'px' : '';
+    $('suggestions').classList.toggle('middle', middle);
+    $('suggestions').replaceChildren(...next.map(({ url, title, tab }, i) => {
+      const item = document.createElement('li'), name = document.createElement('span'), where = document.createElement('small');
+      item.setAttribute('role', 'option');
+      name.textContent = title || url;   // textContent, because titles come from websites
+      where.textContent = url;
+      item.append(name, where);
+      if (tab !== null) item.append(Object.assign(document.createElement('b'), { textContent: 'Go to open tab' }));
+      item.onmousedown = e => e.preventDefault();   // keep the focus in the field
+      item.onclick = () => openSuggestion(i);
+      return item;
+    }));
+  };
+  const closeSuggestions = () => { if (suggestions.length) send('suggest', { input: '' }); renderSuggestions([]); };
+  const openSuggestion = i => {
+    const { url, tab } = suggestions[i];
+    editing = false;
+    closeSuggestions();
+    if (tab !== null) send('select_tab', { id: tab }); else send('navigate', { input: url });
+  };
+
+  window.focusAddress = () => { address.focus(); address.select(); };
+
+  $('new').onclick = () => send('new_tab');
+  $('private').onclick = () => send('new_private_tab');
+  // Clearing cannot be undone, so it takes a second click.
+  for (const [id, cmd, ask, done] of [
+    ['clear-history', 'clear_history', 'Click again to clear all history', 'History cleared'],
+    ['clear-sites', 'clear_site_data', 'Click again to sign out of every site', 'Cookies and site data cleared'],
+  ]) {
+    const button = $(id), label = button.textContent;
+    let sure = false;
+    button.onclick = () => {
+      if (sure) send(cmd);
+      button.textContent = sure ? done : ask;
+      sure = !sure;
+    };
+    button.onblur = () => { sure = false; button.textContent = label; };
+  }
+  $('back').onclick = () => send('back');
+  $('forward').onclick = () => send('forward');
+  $('reload').onclick = () => send('reload');
+  $('key').onclick = () => send('ask_login');
+  $('logins').lastElementChild.onclick = () => send('close_logins');
+  $('star').onclick = () => send('toggle_bookmark');
+  $('gear').onclick = () => { showMenu(null); send('show_settings', { open: !state.settings_open }); };
+
+  // The menu. Rust makes room for it over the page.
+  let openMenu = null;
+  function showMenu(menu) {
+    if (openMenu === menu) return;
+    if (openMenu) openMenu.hidden = true;
+    openMenu = menu;
+    $('more').setAttribute('aria-expanded', menu === $('menu'));
+    if (!menu) return send('show_menu', { place: null });
+    menu.hidden = false;
+    const { left, top, width, height } = menu.getBoundingClientRect();
+    send('show_menu', { place: { left, top, width, height } });
+    menuItems()[0].focus();
+  }
+  const menuItems = () => [...openMenu.querySelectorAll('button:not(:disabled)')];
+  $('more').onclick = () => showMenu(openMenu === $('menu') ? null : $('menu'));
+  function showTabMenu(id, x) {
+    const tab = state.tabs.find(t => t.id === id), menu = $('tab-menu');
+    if (!tab) return;
+    const choose = (item, cmd, data) => { item.onclick = () => { showMenu(null); send(cmd, { id, ...data }); }; };
+    $('pin').textContent = tab.pinned ? 'Unpin' : 'Pin';
+    $('pin').disabled = tab.private;
+    choose($('pin'), 'pin_tab', { pinned: !tab.pinned });
+    $('mute').textContent = tab.muted ? 'Turn sound on' : 'Mute';
+    choose($('mute'), 'mute_tab', { muted: !tab.muted });
+    for (const item of menu.querySelectorAll('[data-tab]')) choose(item, item.dataset.tab, {});
+    menu.querySelector('[data-tab=move_tab_out]').disabled = state.tabs.length === 1;
+    menu.querySelector('[data-tab=close_other_tabs]').disabled = !state.tabs.some(t => t.id !== id && !t.pinned);
+    menu.style.left = Math.max(8, Math.min(x, innerWidth - 288)) + 'px';
+    menu.style.top = '40px';
+    showMenu(menu);
+  }
+  for (const item of document.querySelectorAll('#menu [data-send]')) {
+    const cmd = item.dataset.send;
+    item.onclick = () => { showMenu(null); send(cmd, cmd === 'show_history' ? { open: true } : {}); };
+  }
+  for (const item of document.querySelectorAll('#zoom button')) item.onclick = () => send('zoom', { step: Number(item.dataset.step) });
+  window.renderZoom = percent => { document.querySelector('#zoom [data-step="0"]').textContent = percent + '%'; };
+  $('menu').onkeydown = $('tab-menu').onkeydown = e => {
+    const items = menuItems(), at = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    } else if (e.key === 'Escape') { showMenu(null); $('more').focus(); send('focus_page'); }
+  };
+  addEventListener('pointerdown', e => { if (openMenu && !openMenu.contains(e.target) && !$('more').contains(e.target)) showMenu(null); });
+  addEventListener('blur', () => showMenu(null));   // a click on the page
+  addEventListener('resize', sharpen);
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; showMenu(null); } });
+  let wide = innerWidth;
+
+  $('make-default').onclick = () => send('make_default');
+  $('done').onclick = () => send('show_settings', { open: false });
+  $('options').onchange = () => send('save_settings', { settings: {
+    restore_tabs: $('restore_tabs').checked,
+    sleep_minutes: Number($('sleep_minutes').value),
+    let_go: $('let_go').checked,
+    search: $('search').value,
+    history: $('history').checked,
+    notifications: $('notifications').checked,
+    top_sites: $('top_sites').checked,
+    look: $('look').value,
+    colour: document.querySelector('#colours :checked').value,
+    scene: $('scene').value,
+  } });
+  $('shields').onclick = () => send('toggle_shields');
+
+  let selectOnUp = false;
+  address.onmousedown = () => { selectOnUp = document.activeElement !== address; };
+  address.onmouseup = () => {
+    if (selectOnUp && address.selectionStart === address.selectionEnd) address.select();
+    selectOnUp = false;
+  };
+  for (const input of [address, begin]) {
+    input.oninput = () => {
+      field = input;
+      editing = true;
+      if (input === address) $('insecure').hidden = true;
+      send('suggest', { input: input.value });
+    };
+    input.onblur = closeSuggestions;
+    input.onkeydown = e => {
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && suggestions.length) {
+        e.preventDefault();
+        // One extra place, for going back to what was typed.
+        const places = suggestions.length + 1;
+        picked = (picked + 1 + (e.key === 'ArrowDown' ? 1 : places - 1)) % places - 1;
+        [...$('suggestions').children].forEach((item, i) => item.setAttribute('aria-selected', i === picked));
+      } else if (e.key === 'Enter' && !e.isComposing && picked >= 0) {
+        openSuggestion(picked);
+      } else if (e.key === 'Enter' && !e.isComposing) {
+        editing = false;
+        closeSuggestions();
+        send('navigate', { input: input.value });
+      } else if (e.key === 'Escape') {
+        editing = false;
+        closeSuggestions();
+        render(state);
+        send('focus_page');
+      }
+    };
+  }
+  $('front').onscroll = closeSuggestions;   // it would no longer be under the box
+
+  // No "Reload" menu on the toolbar, but keep copy and paste in the address bar.
+  addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+  // Ignore files and links dropped on the toolbar.
+  for (const type of ['dragover', 'drop']) addEventListener(type, e => { if (e.target !== address && e.target !== begin) e.preventDefault(); });
+
+  send('ready');
+</script>
+</body>
+</html>

@@ -1,0 +1,674 @@
+[
+ {
+  "round": 1,
+  "kind": "brave",
+  "empty": {
+   "ram": 136.607421875,
+   "committed": 354.28515625,
+   "processes": 7,
+   "cpu": 0.6396956448064944
+  },
+  "awake": {
+   "ram": 1822.04296875,
+   "committed": 3154.4921875,
+   "processes": 23,
+   "cpu": 19.316106373506216
+  },
+  "asleep": {
+   "ram": 359.017578125,
+   "committed": 844.052734375,
+   "processes": 9,
+   "cpu": 0.31857908749180414
+  },
+  "closed": {
+   "ram": 359.017578125,
+   "committed": 844.052734375,
+   "processes": 9,
+   "cpu": 0.31857908749180414
+  },
+  "sleeping": 9,
+  "showing": 1,
+  "pages": {
+   "YouTube": {
+    "start": 1798599276270.2,
+    "seen": 981.199951171875,
+    "load": 2957.699951171875,
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundat",
+    "text": 2320,
+    "hidden": true
+   },
+   "Google Maps": {
+    "start": 1798599281233,
+    "seen": 610,
+    "load": 1202.3999999761581,
+    "title": "Google Maps",
+    "text": 298,
+    "hidden": true
+   },
+   "Photopea": {
+    "start": 1798599286151.3,
+    "seen": 315.300048828125,
+    "load": 178.300048828125,
+    "title": "Photopea | Online Photo Editor",
+    "text": 2776,
+    "hidden": true
+   },
+   "Twitch": {
+    "start": 1798599290810.2,
+    "seen": 289.199951171875,
+    "load": 930.5999511480331,
+    "title": "All Categories - Twitch",
+    "text": 2322,
+    "hidden": true
+   },
+   "Pinterest": {
+    "start": 1798599295482.6,
+    "seen": 1121.60009765625,
+    "load": 3591.700097680092,
+    "title": "Explore the best of Pinterest",
+    "text": 401,
+    "hidden": true
+   },
+   "Daily Mail": {
+    "start": 1798599302225.8,
+    "seen": 3733.800048828125,
+    "load": 6918.100048899651,
+    "title": "UK Home | Daily Mail Online",
+    "text": 69924,
+    "hidden": true
+   },
+   "CNN": {
+    "start": 1798599306648.2,
+    "seen": 276.199951171875,
+    "load": 2176.599951148033,
+    "title": "Breaking News, Latest News and Videos | CNN",
+    "text": 13800,
+    "hidden": true
+   },
+   "Spotify": {
+    "start": 1798599311354,
+    "seen": 1942,
+    "load": 1635.1000000238419,
+    "title": "Spotify - Web Player: Listen to Music, Podcasts, a",
+    "text": 1956,
+    "hidden": true
+   },
+   "Flickr": {
+    "start": 1798599316176.8,
+    "seen": 826.800048828125,
+    "load": 1647.4000488519669,
+    "title": "Explore | Flickr",
+    "text": 5122,
+    "hidden": true
+   },
+   "Excalidraw": {
+    "start": 1798599321308.6,
+    "seen": 774.60009765625,
+    "load": 747.5000976324081,
+    "title": "Excalidraw Whiteboard",
+    "text": 317,
+    "hidden": false
+   }
+  }
+ },
+ {
+  "round": 1,
+  "kind": "quoll",
+  "empty": {
+   "ram": 115.302734375,
+   "committed": 296.130859375,
+   "processes": 8,
+   "cpu": 0.8053670161309351
+  },
+  "awake": {
+   "ram": 1907.740234375,
+   "committed": 3432.962890625,
+   "processes": 24,
+   "cpu": 17.99067417544326
+  },
+  "asleep": {
+   "ram": 595.861328125,
+   "committed": 3227.234375,
+   "processes": 24,
+   "cpu": 0.48350503375642645
+  },
+  "closed": {
+   "ram": 319.51953125,
+   "committed": 633.623046875,
+   "processes": 9,
+   "cpu": 1.4725373227334932
+  },
+  "sleeping": 9,
+  "showing": 1,
+  "pages": {
+   "YouTube": {
+    "start": 1798599439202.7,
+    "seen": 1309.699951171875,
+    "load": 4504.999951124191,
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundat",
+    "text": 2396,
+    "hidden": true
+   },
+   "Google Maps": {
+    "start": 1798599443705.6,
+    "seen": 763.60009765625,
+    "load": 1765.4000976085663,
+    "title": "Google Maps",
+    "text": 298,
+    "hidden": true
+   },
+   "Photopea": {
+    "start": 1798599448215.5,
+    "seen": 261.5,
+    "load": 124.70000004768372,
+    "title": "Photopea | Online Photo Editor",
+    "text": 2776,
+    "hidden": true
+   },
+   "Twitch": {
+    "start": 1798599452732.7,
+    "seen": 1551.699951171875,
+    "load": 3725.9999511241913,
+    "title": "All Categories - Twitch",
+    "text": 2059,
+    "hidden": true
+   },
+   "Pinterest": {
+    "start": 1798599457248.9,
+    "seen": 1471.89990234375,
+    "load": 3652.5999023914337,
+    "title": "Explore the best of Pinterest",
+    "text": 391,
+    "hidden": true
+   },
+   "Daily Mail": {
+    "start": 1798599464874.2,
+    "seen": null,
+    "load": 11335.39995110035,
+    "title": "UK Home | Daily Mail Online",
+    "text": 68995,
+    "hidden": true
+   },
+   "CNN": {
+    "start": 1798599466357.9,
+    "seen": 548.89990234375,
+    "load": 3075.299902319908,
+    "title": "Breaking News, Latest News and Videos | CNN",
+    "text": 13800,
+    "hidden": true
+   },
+   "Spotify": {
+    "start": 1798599470899.8,
+    "seen": 1812.800048828125,
+    "load": 2340.300048828125,
+    "title": "Spotify - Web Player: Listen to Music, Podcasts, a",
+    "text": 1956,
+    "hidden": true
+   },
+   "Flickr": {
+    "start": 1798599475426.8,
+    "seen": 836.800048828125,
+    "load": 1790.800048828125,
+    "title": "Explore | Flickr",
+    "text": 5081,
+    "hidden": true
+   },
+   "Excalidraw": {
+    "start": 1798599479968.4,
+    "seen": 425.39990234375,
+    "load": 401.0999023914337,
+    "title": "Excalidraw Whiteboard",
+    "text": 377,
+    "hidden": false
+   }
+  }
+ },
+ {
+  "round": 2,
+  "kind": "quoll",
+  "empty": {
+   "ram": 109.63671875,
+   "committed": 287.529296875,
+   "processes": 8,
+   "cpu": 0.641686432154506
+  },
+  "awake": {
+   "ram": 1839.33203125,
+   "committed": 3312.6875,
+   "processes": 24,
+   "cpu": 17.20799681028066
+  },
+  "asleep": {
+   "ram": 552.34375,
+   "committed": 3171.71484375,
+   "processes": 24,
+   "cpu": 0.8094784871605961
+  },
+  "closed": {
+   "ram": 310.80078125,
+   "committed": 630.11328125,
+   "processes": 9,
+   "cpu": 0.16306303724015808
+  },
+  "sleeping": 9,
+  "showing": 1,
+  "pages": {
+   "YouTube": {
+    "start": 1798599756814.8,
+    "seen": 952.800048828125,
+    "load": 1994.9000487327576,
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundat",
+    "text": 2220,
+    "hidden": true
+   },
+   "Google Maps": {
+    "start": 1798599761315.5,
+    "seen": 571.5,
+    "load": 1162.5,
+    "title": "Google Maps",
+    "text": 298,
+    "hidden": true
+   },
+   "Photopea": {
+    "start": 1798599765830.2,
+    "seen": 1208.199951171875,
+    "load": 1090.0999511480331,
+    "title": "Photopea | Online Photo Editor",
+    "text": 2776,
+    "hidden": true
+   },
+   "Twitch": {
+    "start": 1798599770351.8,
+    "seen": 231.800048828125,
+    "load": 758.9000487327576,
+    "title": "All Categories - Twitch",
+    "text": 2149,
+    "hidden": true
+   },
+   "Pinterest": {
+    "start": 1798599774872.7,
+    "seen": 1291.699951171875,
+    "load": 4387.599951148033,
+    "title": "Explore the best of Pinterest",
+    "text": 391,
+    "hidden": true
+   },
+   "Daily Mail": {
+    "start": 1798599781982.3,
+    "seen": null,
+    "load": 11727.100048780441,
+    "title": "UK Home | Daily Mail Online",
+    "text": 68996,
+    "hidden": true
+   },
+   "CNN": {
+    "start": 1798599783968,
+    "seen": 540,
+    "load": 2664.7000000476837,
+    "title": "Breaking News, Latest News and Videos | CNN",
+    "text": 13800,
+    "hidden": true
+   },
+   "Spotify": {
+    "start": 1798599788554.5,
+    "seen": 1868.5,
+    "load": 2265.8000000715256,
+    "title": "Spotify - Web Player: Listen to Music, Podcasts, a",
+    "text": 1956,
+    "hidden": true
+   },
+   "Flickr": {
+    "start": 1798599793066.3,
+    "seen": 1075.300048828125,
+    "load": 1916.0000487565994,
+    "title": "Explore | Flickr",
+    "text": 5081,
+    "hidden": true
+   },
+   "Excalidraw": {
+    "start": 1798599797612.8,
+    "seen": 400.800048828125,
+    "load": 375.1000487804413,
+    "title": "Excalidraw Whiteboard",
+    "text": 377,
+    "hidden": false
+   }
+  }
+ },
+ {
+  "round": 2,
+  "kind": "brave",
+  "empty": {
+   "ram": 136.41796875,
+   "committed": 426.015625,
+   "processes": 7,
+   "cpu": 0.6306583728521279
+  },
+  "awake": {
+   "ram": 1745.7265625,
+   "committed": 3051.771484375,
+   "processes": 23,
+   "cpu": 2.2863795667585034
+  },
+  "asleep": {
+   "ram": 360.013671875,
+   "committed": 808.1171875,
+   "processes": 9,
+   "cpu": 0.8868572774694082
+  },
+  "closed": {
+   "ram": 360.013671875,
+   "committed": 808.1171875,
+   "processes": 9,
+   "cpu": 0.8868572774694082
+  },
+  "sleeping": 9,
+  "showing": 1,
+  "pages": {
+   "YouTube": {
+    "start": 1798600085037.7,
+    "seen": 1046.699951171875,
+    "load": 7306.199951171875,
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundat",
+    "text": 2208,
+    "hidden": true
+   },
+   "Google Maps": {
+    "start": 1798600089964.7,
+    "seen": 586.699951171875,
+    "load": 1532.4999511241913,
+    "title": "Google Maps",
+    "text": 323,
+    "hidden": true
+   },
+   "Photopea": {
+    "start": 1798600094830.3,
+    "seen": 606.300048828125,
+    "load": 463.90004873275757,
+    "title": "Photopea | Online Photo Editor",
+    "text": 2776,
+    "hidden": true
+   },
+   "Twitch": {
+    "start": 1798600099750.4,
+    "seen": 281.39990234375,
+    "load": 1079.2999024391174,
+    "title": "All Categories - Twitch",
+    "text": 2218,
+    "hidden": true
+   },
+   "Pinterest": {
+    "start": 1798600104391.5,
+    "seen": 1141.5,
+    "load": 4245.5,
+    "title": "Explore the best of Pinterest",
+    "text": 401,
+    "hidden": true
+   },
+   "Daily Mail": {
+    "start": 1798600112123.1,
+    "seen": null,
+    "load": 10910.500097632408,
+    "title": "UK Home | Daily Mail Online",
+    "text": 68988,
+    "hidden": true
+   },
+   "CNN": {
+    "start": 1798600115343.2,
+    "seen": 429.199951171875,
+    "load": 3058.599951148033,
+    "title": "Breaking News, Latest News and Videos | CNN",
+    "text": 13800,
+    "hidden": true
+   },
+   "Spotify": {
+    "start": 1798600120096.7,
+    "seen": 2058.699951171875,
+    "load": 1666.0999511480331,
+    "title": "Spotify - Web Player: Listen to Music, Podcasts, a",
+    "text": 1956,
+    "hidden": true
+   },
+   "Flickr": {
+    "start": 1798600124959.8,
+    "seen": 955.800048828125,
+    "load": 1869.800048828125,
+    "title": "Explore | Flickr",
+    "text": 5122,
+    "hidden": true
+   },
+   "Excalidraw": {
+    "start": 1798600130219,
+    "seen": 618,
+    "load": 585.8000000715256,
+    "title": "Excalidraw Whiteboard",
+    "text": 317,
+    "hidden": false
+   }
+  }
+ },
+ {
+  "round": 3,
+  "kind": "brave",
+  "empty": {
+   "ram": 134.931640625,
+   "committed": 371.619140625,
+   "processes": 7,
+   "cpu": 1.1223077453012757
+  },
+  "awake": {
+   "ram": 1852.876953125,
+   "committed": 3212.767578125,
+   "processes": 23,
+   "cpu": 17.87560552740892
+  },
+  "asleep": {
+   "ram": 365.201171875,
+   "committed": 844.5234375,
+   "processes": 9,
+   "cpu": 0
+  },
+  "closed": {
+   "ram": 365.201171875,
+   "committed": 844.5234375,
+   "processes": 9,
+   "cpu": 0
+  },
+  "sleeping": 9,
+  "showing": 1,
+  "pages": {
+   "YouTube": {
+    "start": 1798600249118.6,
+    "seen": 1077.60009765625,
+    "load": 2456.000097632408,
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundat",
+    "text": 2213,
+    "hidden": true
+   },
+   "Google Maps": {
+    "start": 1798600254026.7,
+    "seen": 661.699951171875,
+    "load": 1639.5999511480331,
+    "title": "Google Maps",
+    "text": 323,
+    "hidden": true
+   },
+   "Photopea": {
+    "start": 1798600258935.9,
+    "seen": 698.89990234375,
+    "load": 568.1999024152756,
+    "title": "Photopea | Online Photo Editor",
+    "text": 2776,
+    "hidden": true
+   },
+   "Twitch": {
+    "start": 1798600263937.4,
+    "seen": 280.39990234375,
+    "load": 963.7999024391174,
+    "title": "All Categories - Twitch",
+    "text": 2300,
+    "hidden": true
+   },
+   "Pinterest": {
+    "start": 1798600268558.4,
+    "seen": 1812.39990234375,
+    "load": 3903.799902319908,
+    "title": "Explore the best of Pinterest",
+    "text": 401,
+    "hidden": true
+   },
+   "Daily Mail": {
+    "start": 1798600276242.8,
+    "seen": 4570.800048828125,
+    "load": 9349.10004889965,
+    "title": "UK Home | Daily Mail Online",
+    "text": 68990,
+    "hidden": true
+   },
+   "CNN": {
+    "start": 1798600279161.1,
+    "seen": 291.10009765625,
+    "load": 4439.10009765625,
+    "title": "Breaking News, Latest News and Videos | CNN",
+    "text": 13800,
+    "hidden": true
+   },
+   "Spotify": {
+    "start": 1798600283887.6,
+    "seen": 2079.60009765625,
+    "load": 2487.8000975847244,
+    "title": "Spotify - Web Player: Listen to Music, Podcasts, a",
+    "text": 1956,
+    "hidden": true
+   },
+   "Flickr": {
+    "start": 1798600288842,
+    "seen": 1199,
+    "load": 2890.399999976158,
+    "title": "Explore | Flickr",
+    "text": 5122,
+    "hidden": true
+   },
+   "Excalidraw": {
+    "start": 1798600294153.2,
+    "seen": 372.199951171875,
+    "load": 346.79995119571686,
+    "title": "Excalidraw Whiteboard",
+    "text": 317,
+    "hidden": false
+   }
+  }
+ },
+ {
+  "round": 3,
+  "kind": "quoll",
+  "empty": {
+   "ram": 109.16796875,
+   "committed": 287.58203125,
+   "processes": 8,
+   "cpu": 0.968397824887698
+  },
+  "awake": {
+   "ram": 1901.630859375,
+   "committed": 3338.068359375,
+   "processes": 24,
+   "cpu": 17.66272978235705
+  },
+  "asleep": {
+   "ram": 664.6171875,
+   "committed": 3075.548828125,
+   "processes": 24,
+   "cpu": 0.9778596905035882
+  },
+  "closed": {
+   "ram": 353.609375,
+   "committed": 676.60546875,
+   "processes": 9,
+   "cpu": 0
+  },
+  "sleeping": 9,
+  "showing": 1,
+  "pages": {
+   "YouTube": {
+    "start": 1798600412158.7,
+    "seen": 1032.699951171875,
+    "load": 3811.199951171875,
+    "title": "Big Buck Bunny 60fps 4K - Official Blender Foundat",
+    "text": 2215,
+    "hidden": true
+   },
+   "Google Maps": {
+    "start": 1798600416675.7,
+    "seen": 609.699951171875,
+    "load": 1209.7999511957169,
+    "title": "Google Maps",
+    "text": 323,
+    "hidden": true
+   },
+   "Photopea": {
+    "start": 1798600421185.8,
+    "seen": 301.800048828125,
+    "load": 141.90004885196686,
+    "title": "Photopea | Online Photo Editor",
+    "text": 2776,
+    "hidden": true
+   },
+   "Twitch": {
+    "start": 1798600425697.9,
+    "seen": 308.89990234375,
+    "load": 873.7999024391174,
+    "title": "All Categories - Twitch",
+    "text": 2105,
+    "hidden": true
+   },
+   "Pinterest": {
+    "start": 1798600430222,
+    "seen": 1206,
+    "load": 3496.5,
+    "title": "Explore the best of Pinterest",
+    "text": 391,
+    "hidden": true
+   },
+   "Daily Mail": {
+    "start": 1798600437204.2,
+    "seen": null,
+    "load": 10363.799951076508,
+    "title": "UK Home | Daily Mail Online",
+    "text": 68998,
+    "hidden": true
+   },
+   "CNN": {
+    "start": 1798600438962.9,
+    "seen": 463.89990234375,
+    "load": 2565.299902319908,
+    "title": "Breaking News, Latest News and Videos | CNN",
+    "text": 13800,
+    "hidden": true
+   },
+   "Spotify": {
+    "start": 1798600443509.9,
+    "seen": 1985.89990234375,
+    "load": 2474.5999023914337,
+    "title": "Spotify - Web Player: Listen to Music, Podcasts, a",
+    "text": 1956,
+    "hidden": true
+   },
+   "Flickr": {
+    "start": 1798600448017.1,
+    "seen": 854.10009765625,
+    "load": 1803.2000976800919,
+    "title": "Explore | Flickr",
+    "text": 5081,
+    "hidden": true
+   },
+   "Excalidraw": {
+    "start": 1798600452611,
+    "seen": 493,
+    "load": 468.60000002384186,
+    "title": "Excalidraw Whiteboard",
+    "text": 377,
+    "hidden": false
+   }
+  }
+ }
+]

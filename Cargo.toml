@@ -1,0 +1,57 @@
+[package]
+name = "quoll"
+version = "0.16.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.92"
+description = "A small Windows browser: Chromium engine (WebView2), Rust everything else"
+
+[dependencies]
+tao = "0.38"          # the window and event loop
+wry = "0.58"          # Rust wrapper around the system web engine
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"      # messages between the toolbar and Rust
+url = "2.5"
+rusqlite = { version = "0.44", features = ["bundled", "functions"] }  # tabs, bookmarks, settings
+# Not using its default "single-thread" feature, so rules can load in the background.
+adblock = { version = "0.14", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+base64 = "0.22"       # the form adblock wants its scripts in
+crypto_box = "0.9"    # the encryption KeePassXC uses with browsers
+ureq = { version = "3.6", default-features = false, features = ["native-tls-no-default", "gzip"] }
+
+[target.'cfg(windows)'.dependencies]
+# These two must match the versions wry uses, because we share its objects.
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"  # adds the icon to quoll.exe
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+webkit2gtk = "3"
+
+# The ad blocking engine is far too slow without optimisation, even for testing.
+[profile.dev.package]
+adblock = { opt-level = 3 }
+aho-corasick = { opt-level = 3 }
+flatbuffers = { opt-level = 3 }
+memchr = { opt-level = 3 }
+regex = { opt-level = 3 }
+regex-automata = { opt-level = 3 }
+regex-syntax = { opt-level = 3 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
