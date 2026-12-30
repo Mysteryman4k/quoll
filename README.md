@@ -18,7 +18,16 @@ Everything around them (tabs, address bar, shortcuts) is Rust and one HTML file.
 
 The article is from [Wikipedia](https://en.wikipedia.org/wiki/Quoll), CC BY-SA 4.0.
 
-## Run it
+## Download
+
+Get `quoll-setup.exe` from the [newest release](https://github.com/Mysteryman4k/quoll/releases/latest)
+and open it. It needs no administrator rights. Quoll has only been tested on Windows 11.
+
+The installer is not signed, because a certificate costs money every year. Windows may
+say "Windows protected your PC". **More info**, then **Run anyway**, goes on. GitHub builds
+the installer from the code here, and the release shows its SHA-256 so you can check it.
+
+## Build it yourself
 
 1. Install Rust from https://rustup.rs. When it offers to install the Visual
    Studio C++ Build Tools, accept.
