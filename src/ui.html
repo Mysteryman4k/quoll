@@ -181,6 +181,10 @@
   .menu { position: absolute; width: 280px; padding: 6px; background: var(--bar); border: 1px solid var(--hover); z-index: 2; }
   .menu > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 34px; padding: 0 12px; text-align: left; }
   .menu button:disabled { opacity: .45; }
+  #update { color: var(--accent); font-weight: 600; }
+  #update[hidden] { display: none; }
+  #more { position: relative; }
+  #more.new::after { content: ''; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .menu kbd { background: none; color: var(--dim); padding: 0; }
   .menu hr { margin: 6px 0; border: 0; border-top: 1px solid var(--hover); }
   #zoom { display: flex; align-items: center; height: 34px; padding-left: 12px; }
@@ -252,6 +256,7 @@
     <button role="menuitem" data-tab="close_tab">Close<kbd>Ctrl+W</kbd></button>
   </div>
   <div id="menu" class="menu" role="menu" aria-label="Menu" hidden>
+    <button role="menuitem" data-send="get_update" id="update" hidden></button>
     <button role="menuitem" data-send="new_tab">New tab<kbd>Ctrl+T</kbd></button>
     <button role="menuitem" data-send="new_window">New window<kbd>Ctrl+N</kbd></button>
     <button role="menuitem" data-send="new_private_tab">New private tab<kbd>Ctrl+Shift+N</kbd></button>
@@ -355,6 +360,7 @@
       </select></label>
     <label>Remember visited pages for 90 days, to suggest them in the address bar <input type="checkbox" id="history"></label>
     <label>Show the sites you open most on the opening page <input type="checkbox" id="top_sites"></label>
+    <label>Ask GitHub once a day if there is a new version of Quoll <input type="checkbox" id="updates"></label>
     <div class="row">
       <button id="show-history">Show history</button>
       <button id="clear-history">Clear history</button>
@@ -504,6 +510,11 @@
     if (!state.history_open) { $('found').replaceChildren(); $('find').value = ''; }
     renderDownload(panel || state.logins || state.quitting ? null : state.download);
     renderQuitting(state.quitting);
+    $('update').hidden = !state.new_version;
+    $('update').textContent = `Get Quoll ${state.new_version}`;
+    $('more').classList.toggle('new', !!state.new_version);
+    $('more').title = state.new_version ? 'Menu: there is a new version of Quoll' : 'Menu';
+    $('more').setAttribute('aria-label', $('more').title);
     if (state.logins) {
       $('logins').querySelector('p').textContent = state.logins.text;
       const steps = $('logins').querySelector('ol');
@@ -670,6 +681,7 @@
     $('history').checked = settings.history;
     $('notifications').checked = settings.notifications;
     $('top_sites').checked = settings.top_sites;
+    $('updates').checked = settings.updates;
     $('look').value = settings.look;
     $('scene').value = settings.scene;
     for (const dot of document.querySelectorAll('#colours input')) dot.checked = dot.value === settings.colour;
@@ -777,7 +789,7 @@
     send('show_menu', { place: { left, top, width, height } });
     menuItems()[0].focus();
   }
-  const menuItems = () => [...openMenu.querySelectorAll('button:not(:disabled)')];
+  const menuItems = () => [...openMenu.querySelectorAll('button:not(:disabled):not([hidden])')];
   $('more').onclick = () => showMenu(openMenu === $('menu') ? null : $('menu'));
   function showTabMenu(id, x) {
     const tab = state.tabs.find(t => t.id === id), menu = $('tab-menu');
@@ -824,6 +836,7 @@
     history: $('history').checked,
     notifications: $('notifications').checked,
     top_sites: $('top_sites').checked,
+    updates: $('updates').checked,
     look: $('look').value,
     colour: document.querySelector('#colours :checked').value,
     scene: $('scene').value,

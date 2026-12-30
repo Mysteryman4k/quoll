@@ -1,0 +1,57 @@
+# Builds the installer. For a trial, run it by hand or push a branch such as trial-1.
+# A tag such as v1.0.0 makes a draft release, hidden until the owner publishes it.
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: ["trial-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The tag must match the version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: cargo build --release --locked --manifest-path installer/Cargo.toml
+      - name: Collect the installer and its checksum
+        shell: bash
+        run: |
+          mkdir out
+          cp installer/target/release/quoll-setup.exe out/
+          cd out && sha256sum quoll-setup.exe | tee quoll-setup.exe.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quoll-setup
+          path: out/
+          if-no-files-found: error
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: quoll-setup
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Quoll ${GITHUB_REF_NAME#v}" \
+            --notes "Download \`quoll-setup.exe\` and open it. It is not signed, so Windows may warn about it. SHA-256: \`$(cut -d' ' -f1 quoll-setup.exe.sha256)\`" \
+            quoll-setup.exe quoll-setup.exe.sha256

@@ -326,6 +326,12 @@ awake (`check_call`), but calls inside frames are not noticed. Web chat was not 
 - `hook_crash`: if the toolbar's process crashes, its page is loaded again and the tabs
   go on. If the whole engine crashes, Quoll saves the tabs and starts again, but not
   within 20 seconds of its start, or it could go on forever.
+- `src/updates.rs` asks GitHub for the newest release once a day and only tells the
+  user. It shows the version from the numbers alone, never text from the answer.
+- Public installers are built by `.github/workflows/release.yml`, never on someone's own
+  PC: Rust puts the builder's folder names, and so their user name, in the program.
+- To release: raise both versions, build once so both `Cargo.lock` files follow, merge,
+  then push a tag such as `v1.0.0`. Check the draft release before publishing it.
 - Run `python tools/licences.py` after changing a dependency, or the installer hands
   out an old `LICENCES.txt`.
 

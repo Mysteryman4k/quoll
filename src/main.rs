@@ -22,6 +22,7 @@ mod platform;
 mod shields;
 mod shortcuts;
 mod store;
+mod updates;
 
 use std::{
     cell::{Cell, RefCell},
@@ -247,6 +248,8 @@ pub enum UserEvent {
     PrepareTab,
     /// The filter rules have loaded, or a newer copy has arrived.
     RulesReady(Box<Blocker>),
+    /// A newer Quoll can be downloaded.
+    NewVersion(String),
     /// One request from this tab was blocked.
     Blocked {
         tab: TabId,
@@ -373,6 +376,8 @@ pub enum UiCommand {
     Print,
     ReopenTab,
     MakeDefault,
+    /// Opens the page where the new version can be downloaded.
+    GetUpdate,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -391,6 +396,9 @@ pub struct Shared {
     pub zooms: RefCell<HashMap<String, f64>>,
     /// Whether sites may ask to send notifications.
     pub notifications: Cell<bool>,
+    /// Whether to look for new versions, and the number of one that was found.
+    updates: Arc<AtomicBool>,
+    new_version: RefCell<Option<String>>,
     /// Downloads waiting for the user, oldest first.
     pub downloads: RefCell<Vec<Download>>,
     /// For each download under way: tells whether it still is.
@@ -561,6 +569,7 @@ struct UiState<'a> {
     download: Option<(u32, &'a str, &'a str)>,
     /// Downloads that closing Quoll would stop, while the user is asked about it.
     quitting: usize,
+    new_version: Option<&'a str>,
     /// Whether a login could be filled in on this page.
     can_fill: bool,
     logins: Option<UiLogins<'a>>,
@@ -840,6 +849,10 @@ impl App {
                     self.refresh();
                     self.focus();
                 }
+                UiCommand::GetUpdate => {
+                    self.new_tab();
+                    self.navigate(updates::DOWNLOAD_PAGE.to_string());
+                }
                 UiCommand::ClearHistory => self.clear_history(),
                 UiCommand::ClearSiteData => {
                     let _ = platform::clear_data(&self.ui, true);
@@ -913,6 +926,7 @@ impl App {
             | UserEvent::DownloadsChanged
             | UserEvent::SavedChanged
             | UserEvent::EngineCrashed
+            | UserEvent::NewVersion(_)
             | UserEvent::RulesReady(_) => {}
             UserEvent::ToolbarCrashed => self.restart_toolbar(),
             UserEvent::PermissionForgotten => {
@@ -2104,6 +2118,9 @@ impl App {
 
     fn apply_settings(&mut self, settings: Settings) {
         self.shared.notifications.set(settings.notifications);
+        self.shared
+            .updates
+            .store(settings.updates, Ordering::Relaxed);
         if settings.look != self.settings.look {
             self.window.set_theme(window_theme(settings.look));
             let pages = self.tabs.iter().flat_map(|t| [&t.view, &t.ready_view]);
@@ -2276,6 +2293,7 @@ impl App {
         let has_shields = self.shields.is_ready() && address::is_web_url(&tab.url);
         let quitting = self.asked_to_quit.map_or(0, |_| self.shared.running());
         let downloads = self.shared.downloads.borrow();
+        let new_version = self.shared.new_version.borrow();
         let state = UiState {
             tabs: self
                 .tabs
@@ -2307,6 +2325,7 @@ impl App {
                 .find(|d| self.asks_here(d))
                 .map(|d| (d.id, &*d.name, &*d.site)),
             quitting,
+            new_version: new_version.as_deref().filter(|_| self.settings.updates),
             can_fill: address::login_site(&tab.url).is_some(),
             logins: self.login_panel.as_ref().map(|panel| UiLogins {
                 text: &panel.text,

@@ -155,22 +155,31 @@ fn is_due(dir: &Path) -> bool {
     })
 }
 
-/// A date in the future means the clock changed, so that counts as old.
 fn is_fresh(saved: SystemTime, now: SystemTime) -> bool {
-    now.duration_since(saved).is_ok_and(|age| age < MAX_AGE)
+    is_within(saved, now, MAX_AGE)
 }
 
-fn download(dir: &Path) -> Result<Blocker, Box<dyn Error>> {
+/// A date in the future means the clock changed, so that counts as old.
+pub fn is_within(saved: SystemTime, now: SystemTime, longest: Duration) -> bool {
+    now.duration_since(saved).is_ok_and(|age| age < longest)
+}
+
+/// Downloads over `https` only, checked against the certificates Windows trusts.
+pub fn agent() -> Agent {
     let tls = TlsConfig::builder()
         .provider(TlsProvider::NativeTls)
         .root_certs(RootCerts::PlatformVerifier)
         .build();
-    let agent: Agent = Agent::config_builder()
+    Agent::config_builder()
         .https_only(true)
         .timeout_global(Some(Duration::from_secs(60)))
         .tls_config(tls)
         .build()
-        .into();
+        .into()
+}
+
+fn download(dir: &Path) -> Result<Blocker, Box<dyn Error>> {
+    let agent = agent();
 
     // Fetch everything before saving anything, so the lists always match.
     let mut texts = Vec::new();

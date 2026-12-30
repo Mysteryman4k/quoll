@@ -70,6 +70,8 @@ pub struct Settings {
     pub notifications: bool,
     /// Show the sites opened most on the opening page.
     pub top_sites: bool,
+    /// Ask GitHub once a day for a newer Quoll.
+    pub updates: bool,
     pub look: Look,
     pub colour: Colour,
     pub scene: Scene,
@@ -118,6 +120,7 @@ impl Default for Settings {
             history: true,
             notifications: false,
             top_sites: true,
+            updates: true,
             look: Look::default(),
             colour: Colour::default(),
             scene: Scene::default(),
@@ -518,6 +521,7 @@ mod tests {
             history: false,
             notifications: true,
             top_sites: false,
+            updates: false,
             look: Look::Dark,
             colour: Colour::Ocean,
             scene: Scene::Plain,

@@ -37,6 +37,7 @@ impl Browser {
         let saved = store.tabs().unwrap_or_default();
         let shared = Shared::default();
         shared.notifications.set(settings.notifications);
+        shared.updates.store(settings.updates, Ordering::Relaxed);
         shared
             .zooms
             .borrow_mut()
@@ -46,6 +47,14 @@ impl Browser {
         lists::start(platform::data_dir().join("Filters"), move |blocker| {
             let _ = rules.send_event(UserEvent::RulesReady(Box::new(blocker)));
         });
+        let updates = Sender::new(proxy.clone(), 0);
+        updates::start(
+            platform::data_dir(),
+            shared.updates.clone(),
+            move |version| {
+                let _ = updates.send_event(UserEvent::NewVersion(version));
+            },
+        );
 
         let mut browser = Self {
             windows: Vec::new(),
@@ -112,6 +121,10 @@ impl Browser {
             UserEvent::StartedAgain { link } => {
                 let front = self.position(self.front).unwrap_or(0);
                 self.windows[front].started_again(link);
+            }
+            UserEvent::NewVersion(version) => {
+                self.common.shared.new_version.replace(Some(version));
+                self.windows.iter_mut().for_each(App::refresh);
             }
             UserEvent::RulesReady(blocker) => {
                 let first = !self.common.shields.is_ready();

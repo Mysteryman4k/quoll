@@ -63,6 +63,7 @@ that keep Quoll safe.
 | `src/ui.html` | The toolbar and the opening page |
 | `src/address.rs` | Address or search? |
 | `src/shortcuts.rs` | Which keys do what |
+| `src/updates.rs` | Looks for a new version |
 | `src/blocker.rs` | Which requests to stop and which boxes to hide |
 | `src/lists.rs` | Downloads the filter lists |
 | `src/extra_rules.txt` | Quoll's own filter rules |
@@ -179,6 +180,9 @@ The last two are off on sites where you turn blocking off.
 
 - **Downloads that can change your PC**, such as `.exe` and `.bat` files, wait for
   your answer. SmartScreen stays on as well. Programs inside a `.zip` are not noticed.
+- **New versions:** once a day Quoll asks GitHub if there is one, and shows it in the
+  menu. It sends nothing about you, but GitHub sees your internet address as any site
+  does. Nothing installs by itself, and the settings can turn it off.
 - **Notifications:** sites cannot ask to send them, unless you allow it in the settings.
 - **What sites may do:** the settings list each site you let use your camera,
   microphone or location, and let you take that back.
